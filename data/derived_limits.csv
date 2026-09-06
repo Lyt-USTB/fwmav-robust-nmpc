@@ -1,0 +1,12 @@
+quantity,symbol,value,unit,source
+F_z_max,Fz_max,1.78242854945598,N,"Gamma6_LUT_wide45_chordneg full grid pair envelope"
+F_z_min,Fz_min,0.00682782118628483,N,"Gamma6_LUT_wide45_chordneg full grid pair envelope"
+tau_x_max,tau_x_max,0.0756220388580491,N m,"Gamma6_LUT_wide45_chordneg full grid pair envelope"
+tau_z_max,tau_z_max,0.196127597577517,N m,"Gamma6_LUT_wide45_chordneg full grid pair envelope"
+thrust_upper,T_r_max,1.33682141209199,N,"eta_T=0.75 thrust safety factor"
+thrust_lower,T_r_min,0.00910376158171311,N,"F_z,min/eta_T (actuator lower envelope)"
+tilt_limit,gamma_max,0.718323936266932,rad,"acos(m*g/T_r_max)"
+tilt_limit_deg,gamma_max_deg,41.1569298713195,deg,"rad2deg(gamma_max)"
+angular_rate_limit,omega_max,2,rad/s,"fixed design bound"
+jerk_limit,J_max,19.62,m/s^3,"omega_max*g at T_r,hover=m*g"
+yaw_rate_limit,Omega_max,2,rad/s,"fixed design bound"

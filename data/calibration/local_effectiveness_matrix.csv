@@ -1,0 +1,17 @@
+Output,Input,Effectiveness,Unit
+F_z,c_L,1.14405310678164,N per normalized command
+F_z,c_R,1.14236046049324,N per normalized command
+F_z,c_p,1.79096123492817e-06,N per normalized command
+F_z,c_y,1.79096123494717e-06,N per normalized command
+tau_x,c_L,-0.00216538916891365,N m per normalized command
+tau_x,c_R,0.0021641533982354,N m per normalized command
+tau_x,c_p,0.0158898418419741,N m per normalized command
+tau_x,c_y,7.30195991088909e-11,N m per normalized command
+tau_y,c_L,0.161353347807623,N m per normalized command
+tau_y,c_R,-0.161361924707869,N m per normalized command
+tau_y,c_p,4.56636836942134e-07,N m per normalized command
+tau_y,c_y,4.56636836940723e-07,N m per normalized command
+tau_z,c_L,-0.0054458709738352,N m per normalized command
+tau_z,c_R,0.00544165714988411,N m per normalized command
+tau_z,c_p,3.72003964885825e-08,N m per normalized command
+tau_z,c_y,0.0396405425894786,N m per normalized command

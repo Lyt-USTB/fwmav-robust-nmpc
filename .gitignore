@@ -1,0 +1,17 @@
+# MATLAB
+*.asv
+*.autosave
+slprj/
+
+# generated output
+simulation/results/
+planner/results/stage1/
+planner/results/step1_regression/
+planner/results/step2_obstacle_results.mat
+planner/results/step3_hoop_result.mat
+planner/results/*.mat
+figures/
+
+# OS
+.DS_Store
+Thumbs.db

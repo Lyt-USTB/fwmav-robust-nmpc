@@ -1,0 +1,17 @@
+Output,Input,Effectiveness
+F_z,f_L_Hz,0.07611410460490049
+F_z,f_R_Hz,0.07611410460490048
+F_z,delta_p_rad,-2.842947659290363e-16
+F_z,delta_y_rad,0
+tau_x,f_L_Hz,1.587267246133567e-18
+tau_x,f_R_Hz,1.619111359723548e-18
+tau_x,delta_p_rad,0.06069472401428441
+tau_x,delta_y_rad,0
+tau_y,f_L_Hz,0.01113519230558969
+tau_y,f_R_Hz,-0.01113519230558968
+tau_y,delta_p_rad,0
+tau_y,delta_y_rad,8.393130409417596e-17
+tau_z,f_L_Hz,1.558006059791694e-18
+tau_z,f_R_Hz,-1.533851820615996e-18
+tau_z,delta_p_rad,0
+tau_z,delta_y_rad,0.1574128455497185
