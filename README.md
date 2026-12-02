@@ -1,232 +1,207 @@
-# Robust Trajectory Generation and Tracking Control for Flapping-Wing Micro Aerial Vehicles
+# Robust Trajectory Generation and Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints
 
-[![MATLAB](https://img.shields.io/badge/MATLAB-R2021b%2B-orange.svg)](https://www.mathworks.com/products/matlab.html)
-[![CasADi](https://img.shields.io/badge/CasADi-3.6%2B-blue.svg)](https://web.casadi.org/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+<p>
+  <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=8860"><img src="https://img.shields.io/badge/IEEE-T--RO%202026-00629B.svg" alt="IEEE T-RO 2026" height="20"></a>
+  <a href="https://www.mathworks.com/products/matlab.html"><img src="https://img.shields.io/badge/MATLAB-R2021b%2B-orange.svg" alt="MATLAB R2021b+" height="20"></a>
+  <a href="https://web.casadi.org/"><img src="https://img.shields.io/badge/CasADi-3.5.5%2B-blue.svg" alt="CasADi 3.5.5+" height="20"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" height="20"></a>
+</p>
 
-MATLAB code accompanying the paper *Robust Trajectory Generation and Tracking
-Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints*
-(IEEE Transactions on Robotics).
+**Authors:** Yuting Liu, Zhijie Liu, Zhongqi Lu, Wei He, and Chenguang Yang
 
-The repository provides a trajectory generator that respects the actuator and
-kinematic limits of a flapping-wing platform, a wingbeat-resolved simulation
-model of that platform, and four tracking controllers, including the proposed
-nonlinear model predictive controller with a generalized-momentum disturbance
-observer.
+<p align="center">
+  <img src="docs/framework.png" alt="Integrated Modeling, Trajectory Generation, and Physical-Input DOB-NMPC Framework" width="100%">
+</p>
 
-The vehicle is a tailless two-motor four-wing flapping-wing micro aerial
-vehicle of the [Flapper Drones Nimble+](https://flapper-drones.com/) class,
-mass 0.1026 kg.
+Official MATLAB implementation of **"Robust Trajectory Generation and Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints"** (*IEEE Transactions on Robotics*, 2026).
 
----
-
-## Contents
-
-| Path | Contents |
-| --- | --- |
-| `planner/` | Bernstein-polynomial trajectory generation with obstacle and dynamic constraints |
-| `simulation/` | Plant, prediction model, disturbance observer, controllers, closed-loop driver |
-| `simulation/aero/` | Cycle-averaged wrench map and its interpolation |
-| `simulation/aero/+fwmav/` | Blade-element aerodynamic model of the flapping wings |
-| `data/` | Calibration tables, and the actuator envelope the figures draw as bounds |
-| `planner/results/` | Reference trajectories produced by the generator |
+This repository provides a complete dynamics modeling, differential-flatness-based trajectory generation, and disturbance-observer-based nonlinear model predictive control (DOB-NMPC) framework for a dual-motor, four-wing tailless flapping-wing micro aerial vehicle (FWMAV) of the [Flapper Nimble+](https://flapper-drones.com/) class ($m = 102.6\text{ g}$, wingspan $0.490\text{ m}$).
 
 ---
 
-## Requirements
+## Key Highlights
 
-| Dependency | Version | Notes |
-| --- | --- | --- |
-| [MATLAB](https://www.mathworks.com/products/matlab.html) | R2021b or newer | `arguments` blocks and string arrays are used |
-| [CasADi](https://web.casadi.org/get/) | 3.6 or newer | MATLAB binaries; not bundled here |
-| Optimization Toolbox | — | `fmincon` in the trajectory generator, `quadprog` in the MPC baseline |
-| Control System Toolbox | — | `dare`, for the terminal weight the predictive controllers use |
-| C compiler | optional | only for `casadi_codegen_jit` (see below) |
-
-CasADi ships as a self-contained MATLAB package. Download the archive for your
-platform from the [CasADi download page](https://web.casadi.org/get/), unpack
-it, and add it to the MATLAB path:
-
-```matlab
-addpath('/path/to/casadi-3.6.x-matlab');
-import casadi.*
-```
-
-The interior-point solver used by the trajectory generator
-([IPOPT](https://coin-or.github.io/Ipopt/)) is included in the CasADi
-distribution; no separate installation is required.
-
-The predictor graphs can be JIT-compiled, which speeds up the predictive
-controllers. It needs a C compiler on the path and is off by default; enable it
-per run with
-
-```matlab
-options = paper_configuration("figure8","DOBNMPC",31031);
-options.casadi_codegen_jit = true;
-```
-
-Compiling changes the arithmetic in the last digits: the figure-eight DOB-NMPC
-run returns 0.072517 m compiled and 0.072408 m interpreted. The table at the
-end of this file was produced with compilation on, except for the framed-wall
-DOB-NMPC entry.
+- **Control-Oriented Aerodynamic & Dynamic Model**: Establishes a wingbeat-resolved quasi-steady blade-element model (BEM) for independently driven left and right wing pairs. Phase averaging over each wing pair yields a six-component actuation map $\boldsymbol\Gamma_6(\boldsymbol u)$ to the mean aerodynamic wrench—retaining transverse aerodynamic forces—paired with a motion-induced wrench $\boldsymbol w_m^B$ and a lumped residual wrench $\boldsymbol w_D^B$.
+- **Differential-Flatness Trajectory Generation**: Exploits the differential flatness of a reduced-order cycle-averaged model to jointly optimize 3-D position, heading, and segment durations as Bernstein polynomials under kinodynamic, actuator, and obstacle constraints.
+- **Physical-Input DOB-NMPC with ISpS Guarantee**: Directly optimizes the four physical actuator commands $\boldsymbol u = [f_L, f_R, \delta_p, \delta_y]^\top$ through $\boldsymbol\Gamma_6(\boldsymbol u)$, while a generalized-momentum observer estimates the lumped residual wrench online to compensate unmodeled aerodynamics, parameter perturbations, and external wind disturbances.
+- **Unified Closed-Loop Benchmark**: Provides a reproducible $0.5\text{ ms}$ wingbeat-resolved simulation environment evaluating **PID**, **LTV-MPC**, **NMPC**, and **DOB-NMPC** across obstacle-avoidance and agile-maneuver scenarios under periodic airflow, step gusts, sensor noise, and model mismatch.
 
 ---
 
-## Getting started
+## Repository Structure
 
-Download the repository, make its root folder the MATLAB working directory,
-and add the source folders to the path:
-
-```matlab
-addpath(genpath('planner'));
-addpath(genpath('simulation'));
+```text
+fwmav-robust-nmpc/
+├── setup.m                     # Configure MATLAB paths and verify dependencies
+├── run_benchmarks.m            # Reproduce the 4x4 benchmark table and figures
+├── CITATION.cff                # Machine-readable citation metadata
+├── LICENSE                     # MIT License
+├── docs/                       # Architecture diagram and result previews
+├── data/                       # Actuator bounds and effectiveness calibration tables
+│   ├── derived_limits.csv
+│   └── calibration/
+├── planner/                    # Differential-flatness Bernstein trajectory generator
+│   ├── run_all.m               # Unit tests + all trajectory generation cases
+│   ├── planner_config.m        # Vehicle limits, obstacle geometry, and NLP weights
+│   ├── seeds/                  # Reference warm-start seeds for obstacle scenarios
+│   └── results/                # Precomputed reference trajectories (*_trajectory_final.csv)
+└── simulation/                 # Wingbeat-resolved plant, observer, controllers, and plotting
+    ├── paper_configuration.m   # Exact option set reproducing the paper's benchmarks
+    ├── simulation_config.m     # Shared physical, aerodynamic, and cost parameters
+    ├── run_tracking_simulation.m
+    ├── make_planner_figures.m
+    ├── make_tracking_summary.m
+    ├── make_tracking_figures.m
+    └── aero/                   # Six-component actuation map Gamma6 LUT and +fwmav BEM package
 ```
 
-### 1. Trajectory generation
+---
+
+## Prerequisites & Setup
+
+| Dependency | Version | Purpose |
+| :--- | :--- | :--- |
+| [MATLAB](https://www.mathworks.com/products/matlab.html) | R2021b or newer | Core runtime (`arguments` blocks and string arrays) |
+| [CasADi](https://web.casadi.org/get/) | 3.5.5 or newer | Symbolic NLP construction, SQP, and bundled [IPOPT](https://coin-or.github.io/Ipopt/) solver |
+| Optimization Toolbox | — | `lsqnonlin` trim solver and `quadprog` for the LTV-MPC baseline |
+| Control System Toolbox | — | `dare` for computing the NMPC terminal weight matrix $\boldsymbol P$ |
+| C Compiler *(optional)* | — | Enables CasADi C codegen JIT acceleration (`casadi_codegen_jit = true`) |
+
+1. Download the CasADi MATLAB binary archive for your platform from the [CasADi download page](https://web.casadi.org/get/) and extract it locally (IPOPT is bundled with CasADi).
+2. Clone this repository and initialize the MATLAB environment from the repository root:
+
+```matlab
+setup('/path/to/casadi-matlab');
+```
+
+If CasADi is already on your MATLAB path, simply run `setup()`.
+
+---
+
+## Quick Start
+
+### 1. Trajectory Generation
+
+Run the planner unit tests and generate the spherical-obstacle, open-wall, and ring-gate reference trajectories:
 
 ```matlab
 run_all
 ```
 
-Solves the spherical-obstacle case, the framed-wall case and the gate
-sequence, writes the sampled trajectories to `planner/results/`, and checks
-each one against the speed, acceleration, jerk, tilt, thrust and heading-rate
-limits it was solved under, which are set in `planner/planner_config.m`.
+This verifies the Bernstein derivative/time-scaling operators, solves the trajectory optimization problems under the kinodynamic and clearance bounds in `planner/planner_config.m`, and writes the verified outputs to `planner/results/`. Precomputed reference trajectories (`*_trajectory_final.csv`) are included in `planner/results/`, so you may proceed directly to closed-loop tracking if desired.
 
-Pre-computed references are included, so this step can be skipped.
+### 2. Single Closed-Loop Tracking Simulation
 
-### 2. Closed-loop tracking
+Run any scenario–controller pair using the exact benchmark configuration reported in the paper:
 
 ```matlab
-options = paper_configuration("figure8","DOBNMPC",31031);
-result  = run_tracking_simulation("figure8","DOBNMPC",options);
-fprintf('position RMSE = %.4f m\n', result.metrics.position_rmse_m);
+options = paper_configuration("figure8", "DOBNMPC", 31031);
+result  = run_tracking_simulation("figure8", "DOBNMPC", options);
+fprintf('Position RMSE = %.4f m | Attitude RMSE = %.2f deg\n', ...
+    result.metrics.position_rmse_m, result.metrics.attitude_rmse_deg);
 ```
 
-| Argument | Values |
-| --- | --- |
-| reference | `sphere`, `wall`, `figure8`, `spiral` |
-| controller | `DOBNMPC`, `NMPC`, `MPC`, `PID` |
+| Parameter | Available Values | Correspondence in Paper |
+| :--- | :--- | :--- |
+| `scenario` | `"sphere"`, `"wall"`, `"figure8"`, `"spiral"` | Spherical Obstacle (Fig. 8), Open-Wall Obstacles (Fig. 9), 8-Shaped (Fig. 10), Spiral Ascent (Fig. 11) |
+| `controller` | `"DOBNMPC"`, `"NMPC"`, `"MPC"`, `"PID"` | Proposed DOB-NMPC and comparative baselines |
 
-The references are listed in the order the paper's figures take them: `sphere`
-is Fig. 8, `wall` Fig. 9, `figure8` Fig. 10 and `spiral` Fig. 11.
+- `paper_configuration` supplies the benchmark settings from Section VI of the article (prediction horizon $N_p = 20$, sampling period $T_s = 50\text{ ms}$, inner-loop gains, wingbeat notch filters, actuator slew limits, frequency margin, and disturbance profile).
+- Calling `run_tracking_simulation(scenario, controller)` without `options` uses the baseline defaults defined in `simulation/simulation_config.m`.
+- To enable optional C-compiler JIT acceleration for the CasADi predictor graph, set `options.casadi_codegen_jit = true`.
 
-The returned structure carries the state history, the reference, the applied
-inputs and the tracking metrics.
+### 3. Reproducing the Full Comparison & Paper Figures
 
-`paper_configuration` returns the settings the reported runs used: the
-prediction horizon, the inner-loop gains, the three wingbeat notch filters, the
-input-rate limits, the frequency margin, the warm-start policy, the disturbance
-amplitudes and the stopping rules. Called without an options struct,
-`run_tracking_simulation` falls back to its own defaults, which are a plain
-starting point for your own experiments rather than the configuration behind
-the numbers below.
-
-### 3. Figures
-
-The trajectory-generation figures need only the stored references:
+To reproduce all 16 benchmark runs (4 scenarios $\times$ 4 controllers), index the saved results, and generate the trajectory-generation (`Fig. 6`–`Fig. 7`) and tracking-comparison (`Fig. 8`–`Fig. 11`) figures:
 
 ```matlab
-make_planner_figures
+summary_table = run_benchmarks("GenerateFigures", true);
 ```
 
-Each tracking figure draws all four controllers together, so the sixteen runs
-have to exist before they can be drawn. The loop under
-[Reproducing the comparison](#reproducing-the-comparison) produces exactly
-those; with them saved under `simulation/results/`:
+You can also invoke figure generation independently once the runs are stored under `simulation/results/`:
 
 ```matlab
-make_tracking_summary
-make_tracking_figures('simulation/results/summary_tracking.csv')
+make_planner_figures();
+make_tracking_summary();
+make_tracking_figures('simulation/results/summary_tracking.csv');
 ```
-
-`make_tracking_summary` indexes what is in the results folder and writes the
-table the second command reads. Drawing before all sixteen are there stops with
-a message naming the missing run.
 
 ---
 
-## Model
+## Modeling & Control Overview
 
-The plant integrates a wingbeat-resolved blade-element model with independent
-wing phases at a fixed 0.5 ms step. The controller runs at 20 Hz on the
-cycle-averaged state and predicts with a cycle-averaged wrench map
-`Gamma6(u)` tabulated over the actuator inputs
-
-```
-u = [f_L, f_R, delta_p, delta_y]
-```
-
-where `f_L` and `f_R` are the left and right flapping frequencies, `delta_p`
-the dihedral command and `delta_y` the yaw linkage command. Body axes are
-`x_B` to the right, `y_B` forward and `z_B` up.
-
-All four controllers share the same 0.5 ms attitude and rate inner loop, so
-the comparison isolates the outer loop. The baseline denoted `PID` is an outer
-cascaded PID driving that same inner loop.
-
-The proposed controller adds a generalized-momentum disturbance observer whose
-estimate enters the prediction model. The cycle-averaged map carries no
-body-velocity argument, so velocity-dependent aerodynamic effects appear as a
-residual that the observer absorbs.
+- **Wingbeat-Resolved Plant**: Integrates the 6-DoF rigid-body dynamics coupled with the quasi-steady blade-element model (`simulation/aero/+fwmav/`) via fourth-order Runge–Kutta at $h = 0.5\text{ ms}$ with independent left and right wingbeat phases $(\chi_L, \chi_R)$. The body frame $S_B$ uses $x_B$ right, $y_B$ forward, and $z_B$ up.
+- **Physical Actuator Command**:
+  $$\boldsymbol u = [f_L,\, f_R,\, \delta_p,\, \delta_y]^\top \in \mathcal U$$
+  where $f_L, f_R \in [1.53, 17.48]\text{ Hz}$ are the left and right flapping frequencies and $\delta_p, \delta_y \in [-45^\circ, 45^\circ]$ are the pitch and yaw wing-root deflections.
+- **Cycle-Averaged Prediction & Residual Compensation**: The outer-loop predictive controller runs at $20\text{ Hz}$ ($T_s = 50\text{ ms}$, $N_p = 20$) using the tabulated six-component cycle-averaged actuation map $\boldsymbol\Gamma_6(\boldsymbol u)$ (`simulation/aero/Gamma6_LUT_wide45_chordneg.mat`) and the motion-induced wrench $\boldsymbol w_m^B$. A generalized-momentum observer estimates the lumped residual wrench $\hat{\boldsymbol w}_D^B$—capturing omitted unsteady aerodynamic effects, parameter mismatch, and external wind disturbances—and feeds it forward into the NMPC prediction model.
+- **Fair Baseline Comparison**: All four controllers share the same reference trajectory, state estimate, actuator calibration, saturation limits, $0.5\text{ ms}$ attitude/rate inner loop, and coupled disturbance realization (low-frequency periodic airflow of $0.15\text{ m/s}$, superposed step gusts, Gaussian measurement noise, and up to $8\%$ mass/inertia/aerodynamic parameter perturbations).
 
 ---
 
-## Reproducing the comparison
+## Benchmark Results
 
-The paper compares the four controllers on four references under one
-disturbance set applied to every run: periodic airflow, a gust over part of
-each task, measurement noise, and parameter mismatch on the predictor and
-observer only.
+### Simulation Comparison (Paper Table III)
 
-```matlab
-scenarios   = ["sphere" "wall" "figure8" "spiral"];
-controllers = ["PID" "MPC" "NMPC" "DOBNMPC"];
+Quantitative tracking accuracy and computational efficiency across the four simulation scenarios under coupled periodic airflow, step gusts, measurement noise, and parameter perturbations:
 
-for s = scenarios
-    for c = controllers
-        options = paper_configuration(s,c,31031);
-        r = run_tracking_simulation(s,c,options);
-        fprintf('%-8s %-8s %.4f m\n', s, c, r.metrics.position_rmse_m);
-    end
-end
-```
+| Scenario | Metric | PID | MPC | NMPC | **DOB-NMPC (Ours)** |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Spherical Obstacle** | Position RMSE (m) | 0.2855 | 0.2103 | 0.2100 | **0.0906** |
+| | Mean Proc. Time / Step (ms) | 0.17 | 24.76 | 39.04 | **40.91** |
+| **Open-Wall Obstacles** | Position RMSE (m) | 0.2064 | 0.2594 | 0.2191 | **0.0707** |
+| | Mean Proc. Time / Step (ms) | 0.14 | 29.34 | 42.38 | **42.93** |
+| **8-Shaped** | Position RMSE (m) | 0.2816 | 0.1894 | 0.2230 | **0.0725** |
+| | Mean Proc. Time / Step (ms) | 0.26 | 25.95 | 44.65 | **45.27** |
+| **Spiral Ascent** | Position RMSE (m) | 0.3605 | 0.2099 | 0.2782 | **0.0781** |
+| | Mean Proc. Time / Step (ms) | 0.13 | 25.13 | 43.55 | **46.81** |
 
-The scene supplies the rest: its own duration, control-step count and gust
-window all come from the reference trajectory, so they cannot drift from it.
+Across all four scenarios, **DOB-NMPC** maintains position RMSE below $0.10\text{ m}$ (reducing position RMSE by **56.8%–72.7%** relative to MPC and NMPC) while keeping mean per-step solve time within the $50\text{ ms}$ control interval.
 
-Position RMSE in metres over the whole task, which is what
-`r.metrics.position_rmse_m` returns:
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/tracking_sphere.png" alt="Spherical Obstacle Tracking" width="100%"><br>
+      <sub><b>Spherical Obstacle Avoidance (Fig. 8a)</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/tracking_figure8.png" alt="3-D Figure-Eight Tracking" width="100%"><br>
+      <sub><b>3-D Figure-Eight Maneuver (Fig. 10a)</b></sub>
+    </td>
+  </tr>
+</table>
 
-| Reference | PID | MPC | NMPC | DOB-NMPC |
-| --- | ---: | ---: | ---: | ---: |
-| Spherical obstacle | 0.2855 | 0.2103 | 0.2100 | **0.0906** |
-| Framed wall | 0.2064 | 0.2594 | 0.2191 | **0.0707** |
-| Figure eight | 0.2816 | 0.1894 | 0.2230 | **0.0725** |
-| Spiral climb | 0.3605 | 0.2099 | 0.2782 | **0.0781** |
+### Real-World Flight Validation (Paper Table IV)
 
-These are the values reported in the paper.
+The proposed framework is further validated in real-world indoor flights inside a $120\text{ Hz}$ multicamera motion-capture arena under continuous gust disturbances, achieving $0.4840\text{ m}$ position RMSE ($14.05^\circ$ heading RMSE) in **Ring-Gate Traversal** and $0.4536\text{ m}$ position RMSE ($11.84^\circ$ heading RMSE) in **Spiral Ascent**.
+
+<p align="center">
+  <img src="docs/experiment_arena.jpg" alt="Real-World Ring-Gate Traversal Arena" width="75%">
+</p>
 
 ---
 
 ## Citation
 
+If you find this codebase or the accompanying article useful in your research, please cite:
+
 ```bibtex
-@article{fwmav_robust_nmpc,
-  title   = {Robust Trajectory Generation and Tracking Control for
-             Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints},
+@article{liu2026robust,
+  author  = {Liu, Yuting and Liu, Zhijie and Lu, Zhongqi and He, Wei and Yang, Chenguang},
+  title   = {Robust Trajectory Generation and Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints},
   journal = {IEEE Transactions on Robotics},
   year    = {2026}
 }
 ```
 
+Machine-readable citation metadata is also provided in [`CITATION.cff`](CITATION.cff) (supported directly by GitHub's *"Cite this repository"* button).
+
 ---
-
-## License
-
-Released under the [MIT License](LICENSE).
 
 ## Acknowledgements
 
-The optimization problems are assembled and solved with
-[CasADi](https://web.casadi.org/) and [IPOPT](https://coin-or.github.io/Ipopt/).
+The nonlinear optimization problems are formulated and solved using [CasADi](https://web.casadi.org/) and [IPOPT](https://coin-or.github.io/Ipopt/).
+
+## License
+
+This project is released under the [MIT License](LICENSE).

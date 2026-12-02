@@ -100,9 +100,9 @@ end
 % Expose the same physical allocator the inner loop uses to the predictor
 % and observer equations.  The plant-side inner loop is not affected.
 if options.inner_as_input_enabled
-    eff168 = load_trim_effectiveness();
+    trim_eff = load_trim_effectiveness();
     control_cfg.predictor.inner_as_input = struct( ...
-        'enabled',true,'P_inner',double(eff168.pseudoinverse));
+        'enabled',true,'P_inner',double(trim_eff.pseudoinverse));
 else
     control_cfg.predictor.inner_as_input = struct('enabled',false);
 end
@@ -168,14 +168,14 @@ end
 % Reserve delta_p actuator travel in the predictor input box only; the
 % plant-side mechanism limits are untouched.
 if options.inner_as_input_reserve_margin_enabled
-    m168 = options.inner_as_input_reserve_margin_m;
+    reserve_margin = options.inner_as_input_reserve_margin_m;
     angle_limit = min(abs(controller_cfg.input.lower(3)),abs(controller_cfg.input.upper(3)));
-    assert(isfinite(m168) && m168>=0 && m168<angle_limit, ...
+    assert(isfinite(reserve_margin) && reserve_margin>=0 && reserve_margin<angle_limit, ...
         'Invalid reserve margin.');
-    controller_cfg.input.lower(3) = -angle_limit+m168;
-    controller_cfg.input.upper(3) =  angle_limit-m168;
+    controller_cfg.input.lower(3) = -angle_limit+reserve_margin;
+    controller_cfg.input.upper(3) =  angle_limit-reserve_margin;
     controller_cfg.inner_as_input_reserve_margin = struct( ...
-        'enabled',true,'m',m168);
+        'enabled',true,'m',reserve_margin);
 else
     controller_cfg.inner_as_input_reserve_margin = struct( ...
         'enabled',false,'m',0);
@@ -690,7 +690,7 @@ implicit_root_failed_history = false(control_steps,1);
 saturated_history = false(control_steps,1);
 command_clipped_history = false(control_steps,1);
 inner_component_saturation_fraction = nan(4,control_steps);
-% Optional records summarising the high-rate inner-loop allocation within
+% Optional records summarizing the high-rate inner-loop allocation within
 % each control interval.
 if options.inner_delta_logging
     inner_delta_u_outer = nan(4,control_steps);
@@ -1440,7 +1440,7 @@ for control_index = 1:control_steps
                     mod(plant_index-1,pid_cascade_plant_group)==0
                 % Update every four 0.5-ms plant samples (2 ms) from the
                 % instantaneous raw plant state.  The PID Butterworth
-                % filters are discretised at this same dt through
+                % filters are discretized at this same dt through
                 % solve_pid_step's dt_override path; no extra filter or
                 % period-average state is introduced here.
                 pid_measurement = measure_state(x,nonideal,stream);
@@ -2905,12 +2905,12 @@ arm = struct('status',"EXCEPTION",'success',false,'n_call_QP',NaN, ...
 try
     out = solve_nmpc_step(controller,cp.x,cp.X_reference,cp.u_previous, ...
         cp.w_hat,warm,step_index,true,initialization);
-    arm.status = get_struct_string128(out,'return_status',"");
-    arm.success = logical(get_struct_scalar128(out,'converged',false));
+    arm.status = get_struct_string_local(out,'return_status',"");
+    arm.success = logical(get_struct_scalar_local(out,'converged',false));
     arm.iterations = nmpc_iteration_count_history_local(out);
-    arm.objective = get_struct_scalar128(out,'cost',NaN);
-    arm.inf_pr = get_struct_scalar128(out,'solver_inf_pr',NaN);
-    arm.inf_du = get_struct_scalar128(out,'solver_inf_du',NaN);
+    arm.objective = get_struct_scalar_local(out,'cost',NaN);
+    arm.inf_pr = get_struct_scalar_local(out,'solver_inf_pr',NaN);
+    arm.inf_du = get_struct_scalar_local(out,'solver_inf_du',NaN);
     if isfield(out,'solver_stats') && isstruct(out.solver_stats)
         st=out.solver_stats;
         if isfield(st,'n_call_QP'), arm.n_call_QP=double(st.n_call_QP); end
@@ -2923,14 +2923,14 @@ catch exception
 end
 end
 
-function value = get_struct_scalar128(s,name,default)
+function value = get_struct_scalar_local(s,name,default)
 value=default;
 if isstruct(s) && isfield(s,name) && ~isempty(s.(name))
     try, value=double(s.(name)); catch, value=default; end
 end
 end
 
-function value = get_struct_string128(s,name,default)
+function value = get_struct_string_local(s,name,default)
 value=default;
 if isstruct(s) && isfield(s,name), value=string(s.(name)); end
 end
@@ -3148,7 +3148,7 @@ end
 end
 
 function result = add_run_diagnostics(result)
-%ADD_RUN_DIAGNOSTICS Summarise one run without touching the control law.
+%ADD_RUN_DIAGNOSTICS Summarize one run without touching the control law.
 w_hat = result.w_hat_attempted;
 if isempty(w_hat)
     result.max_w_hat_norm = NaN;

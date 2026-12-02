@@ -68,7 +68,7 @@ fprintf('indexed %d runs -> %s\n',height(summary),summary_path);
 end
 
 function absolute = fullpath_of(folder)
-% dir('.') reports the folder it resolved, which normalises '.', '..' and a
+% dir('.') reports the folder it resolved, which normalizes '.', '..' and a
 % relative path without needing the folder's contents.
 entry = dir(char(folder));
 absolute = entry(1).folder;

@@ -9,8 +9,8 @@ import casadi.*
 fopts = struct;
 if isfield(cfg.predictor,'casadi_codegen_jit') && ...
         logical(cfg.predictor.casadi_codegen_jit)
-    % JIT path.  Keep the optimisation flag conservative so the
-    % floating-point semantics are preserved.
+    % JIT path.  Keep the optimization flag conservative so floating-point
+    % semantics are preserved.
     fopts = struct('jit',true,'compiler','shell', ...
         'jit_options',struct('flags','-O2'));
 end
@@ -60,10 +60,10 @@ if isfield(cfg.predictor,'inner_as_input') && ...
 end
 u_gamma = u;
 if use_inner_as_input
-    omega_command_168 = cfg.predictor.K_att*attitude_error_symbolic;
-    tau_inner_168 = -cfg.predictor.K_omega*(omega_B-omega_command_168);
-    delta_physical_168 = P_inner*[DM(zeros(1,1));tau_inner_168];
-    u_gamma = u+delta_physical_168;
+    omega_command_inner = cfg.predictor.K_att*attitude_error_symbolic;
+    tau_inner_alloc = -cfg.predictor.K_omega*(omega_B-omega_command_inner);
+    delta_u_inner = P_inner*[DM(zeros(1,1));tau_inner_alloc];
+    u_gamma = u+delta_u_inner;
     if isfield(cfg.predictor,'smooth_saturation') && ...
             isfield(cfg.predictor.smooth_saturation,'enabled')
         use_smooth_saturation = logical(cfg.predictor.smooth_saturation.enabled);
@@ -86,11 +86,11 @@ else
 end
 u_sat = u_gamma;
 if use_smooth_saturation
-    lo169 = DM(double(cfg.input.lower(:)));
-    hi169 = DM(double(cfg.input.upper(:)));
-    eps169 = 0.01*(hi169-lo169);
-    u_sat = 0.5*(u_gamma+lo169+sqrt((u_gamma-lo169).^2+eps169.^2));
-    u_sat = 0.5*(u_sat+hi169-sqrt((u_sat-hi169).^2+eps169.^2));
+    u_lo = DM(double(cfg.input.lower(:)));
+    u_hi = DM(double(cfg.input.upper(:)));
+    sat_eps = 0.01*(u_hi-u_lo);
+    u_sat = 0.5*(u_gamma+u_lo+sqrt((u_gamma-u_lo).^2+sat_eps.^2));
+    u_sat = 0.5*(u_sat+u_hi-sqrt((u_sat-u_hi).^2+sat_eps.^2));
 end
 wrench_aero = gamma.function(u_sat);
 force_B = wrench_aero(1:3)-cfg.predictor.damping_body*v_B+w_hat(1:3);

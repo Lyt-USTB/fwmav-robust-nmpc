@@ -1,5 +1,5 @@
 function cfg = planner_config(case_name,formulation)
-%PLANNER_CONFIG Configuration for the ordered planner-upgrade stages.
+%PLANNER_CONFIG Configuration for differential-flatness trajectory generation cases.
 
 arguments
     case_name (1,1) string

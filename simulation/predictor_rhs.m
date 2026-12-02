@@ -60,9 +60,9 @@ if use_inner_as_input
     if use_smooth_saturation
         lo = double(cfg.input.lower(:));
         hi = double(cfg.input.upper(:));
-        eps169 = 0.01*(hi-lo);
-        u_sat = 0.5*(u_gamma+lo+sqrt((u_gamma-lo).^2+eps169.^2));
-        u_sat = 0.5*(u_sat+hi-sqrt((u_sat-hi).^2+eps169.^2));
+        sat_eps = 0.01*(hi-lo);
+        u_sat = 0.5*(u_gamma+lo+sqrt((u_gamma-lo).^2+sat_eps.^2));
+        u_sat = 0.5*(u_sat+hi-sqrt((u_sat-hi).^2+sat_eps.^2));
     end
     wrench_aero_B = predictor_wrench(cfg,u_sat,'nmpc_prediction');
 else

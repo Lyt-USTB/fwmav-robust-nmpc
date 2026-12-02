@@ -1,7 +1,7 @@
 function reference = make_reference(scenario,cfg,root)
 %MAKE_REFERENCE Load a final trajectory written by the planner.
 %
-% The final files are a time re-parameterisation of the planner paths, so
+% The final files are a time re-parameterization of the planner paths, so
 % no planner NLP is solved here.  The helper reads the explicit
 % *_trajectory_final.csv files, which keeps the tracking entry point
 % independent of how they were produced.

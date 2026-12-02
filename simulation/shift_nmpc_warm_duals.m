@@ -55,10 +55,8 @@ try
         lam_x = [lam_x;reshape([lam_x_s(:,2:end),lam_x_s(:,end)],[],1)];
     end
 
-    % The constraint multipliers have two blocks: dynamic equalities first,
-    % followed by the input-rate inequalities.  Shift both blocks; the old
-    % implementation reshaped the complete vector as if the rate block did
-    % not exist, which made IPOPT fallback fail before it was called.
+    % Shift both constraint multiplier blocks: dynamic equalities first,
+    % followed by input-rate inequalities.
     n_dynamic = controller.n_dynamic_constraints;
     n_rate = numel(controller.lbg)-n_dynamic;
     lam_g_dyn = lam_g_old(1:n_dynamic);

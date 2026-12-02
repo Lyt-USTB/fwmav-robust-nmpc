@@ -4,8 +4,8 @@ function state = initialize_rate_feedback_filter(mode,sample_time_s, ...
 %
 % The notch option implements
 %   H(s)=(s^2+w0^2)/(s^2+(w0/Q)s+w0^2)
-% and is discretised once with the bilinear transform.  Its coefficients
-% are fixed: the centre frequency and Q must not vary inside the plant
+% and is discretized once with the bilinear transform.  Its coefficients
+% are fixed: the center frequency and Q must not vary inside the plant
 % loop.  A Butterworth option is available as well.
 
 arguments

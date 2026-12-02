@@ -1,15 +1,16 @@
 function options = paper_configuration(scene,controller,random_seed)
-%PAPER_CONFIGURATION The option set behind the tracking results in the paper.
-% Pass the returned struct straight to run_tracking_simulation:
+%PAPER_CONFIGURATION Benchmark configuration used for the reported tracking runs.
+%   options = paper_configuration(SCENE, CONTROLLER, RANDOM_SEED) returns the
+%   options struct reproducing the paper's four-scenario benchmark results
+%   when passed to run_tracking_simulation:
 %
-%   options = paper_configuration("figure8","DOBNMPC",31031);
-%   result  = run_tracking_simulation("figure8","DOBNMPC",options);
+%     options = paper_configuration("figure8","DOBNMPC",31031);
+%     result  = run_tracking_simulation("figure8","DOBNMPC",options);
 %
-% run_tracking_simulation's own defaults are a plain starting point and do
-% not reproduce the paper.  The values below are the ones the reported runs
-% used: the prediction settings, the inner- and outer-loop gains, the three
-% wingbeat notch filters, the input-rate limits, the frequency margin, the
-% warm-start policy, and the stopping rules.
+%   This configuration specifies the prediction horizon, inner- and
+%   outer-loop gains, wingbeat notch filters, actuator slew limits,
+%   frequency margin, warm-start settings, disturbance profile, and
+%   monitoring thresholds.
 
 arguments
     scene (1,1) string {mustBeMember(scene,["figure8","spiral","sphere","wall"])}
@@ -17,9 +18,8 @@ arguments
     random_seed (1,1) double {mustBeFinite}
 end
 
-% The wingbeat frequency the notch filters are centred on, and the inner-loop
-% bandwidths.  K_omega scales the bandwidths by the inertia, so it has to be
-% read from the configuration rather than written out as numbers.
+% Wingbeat frequency at which the notch filters are centered and the
+% inner-loop bandwidths (K_omega scales the bandwidths by the inertia).
 wingbeat_Hz = 13.1396393044225;
 inner_bandwidth_radps = [10 55 10];
 cfg = simulation_config();
@@ -106,20 +106,10 @@ options = struct( ...
     'strict_reference_horizon',true, ...
     'record_raw_plant_state',false, ...
     ...
-    ... % Compiling the solver needs a C compiler on the path.  It changes
-    ... % only the last digits, so it is off here; see README.md.
+    ... % Optional CasADi JIT compilation (requires a C compiler on the PATH).
     'casadi_codegen_jit',false);
 
-% Two further settings are left at their defaults rather than repeated here,
-% because the default already is the value the reported runs used: the
-% constraint row scaling, which the controller picks for itself unless told
-% otherwise, and the inner-budget logging, which is off.
-%
-% Nothing above depends on the scene: the reference sets the duration, the
-% control-step count and the gust window, and naming any of them here as well
-% could only disagree with run_tracking_simulation.  The scene is taken so
-% that this call reads in the same order as the run itself, and so that a
-% missing reference is reported here rather than partway into a run.
+% Verify that the reference trajectory file for the selected scenario exists.
 reference_csv = fullfile(fileparts(mfilename('fullpath')),'..','planner', ...
     'results',char(scene)+"_trajectory_final.csv");
 assert(isfile(reference_csv), ...
@@ -127,8 +117,7 @@ assert(isfile(reference_csv), ...
 end
 
 function bound = position_error_bound(controller)
-% The disturbance-observer controller is held to a tighter bound because it
-% is the one the tracking claims rest on.
+% Position-error safety threshold for run monitoring.
 if controller == "DOBNMPC"
     bound = 1.0;
 else

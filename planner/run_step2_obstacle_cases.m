@@ -1,5 +1,5 @@
 function results = run_step2_obstacle_cases
-%RUN_STEP2_OBSTACLE_CASES Solve and gate four-dimensional obstacle cases.
+%RUN_STEP2_OBSTACLE_CASES Solve and verify 4-D flat-output obstacle trajectories.
 
 script_directory = fileparts(mfilename('fullpath'));
 output_directory = fullfile(script_directory,'results');

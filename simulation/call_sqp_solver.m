@@ -128,7 +128,7 @@ try
 
     % qrqp's default internal iteration limit is 1000, but its diary reports
     % the consumed count as max(iteration)+1, so 1001 when the limit is
-    % reached, while still labelling the QP solved.  Treat a record at its
+    % reached, while still labeling the QP solved.  Treat a record at its
     % configured limit as a QP failure so the caller aborts the current SQP
     % attempt at once.  This is detection only: no QP backend, option or
     % iteration limit is touched here.
@@ -185,7 +185,7 @@ if isstruct(controller) && isfield(controller,'qp_solver')
 end
 if solver_name=="qrqp"
     % CasADi qrqp's default is 1000.  An explicitly supplied diagnostic
-    % max_iter is honoured as a read-only record of that existing setting.
+    % max_iter is honored as a read-only record of that existing setting.
     if isfield(controller,'qp_config') && isstruct(controller.qp_config) && ...
             isfield(controller.qp_config,'max_iter') && ...
             ~isempty(controller.qp_config.max_iter)

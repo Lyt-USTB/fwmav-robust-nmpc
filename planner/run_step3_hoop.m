@@ -1,5 +1,5 @@
 function result = run_step3_hoop
-%RUN_STEP3_HOOP Solve and check the 40 s three-gate mission.
+%RUN_STEP3_HOOP Solve and verify the 40 s three-gate traversal trajectory.
 
 script_directory = fileparts(mfilename('fullpath'));
 output_directory = fullfile(script_directory,'results');

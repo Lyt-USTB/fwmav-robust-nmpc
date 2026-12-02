@@ -2,7 +2,7 @@ function output_directory = make_tracking_figures(summary_path, ...
         output_directory)
 %MAKE_TRACKING_FIGURES Four-scenario tracking figures in the style used in the paper.
 %   For each scenario this produces four panels: (a) the three-dimensional
-%   trajectory with the obstacles and the speed colouring, (b) the position
+%   trajectory with the obstacles and the speed coloring, (b) the position
 %   and attitude histories, (c) the velocity and angular-velocity histories,
 %   and (d) the tracking error.  Each panel is written as a vector PDF and a
 %   300-dpi PNG.
@@ -84,9 +84,9 @@ style.display_names = ["PID","MPC","NMPC","DOB-NMPC"];
 style.colors = ["#8E44AD","#4FAF79","#2E67A4","#E64B35"];
 style.marker_purple = '#9A18E9';
 style.reference_color = '#000000';
-% Colour maps run from light to dark, one per controller.
+% Color maps run from light to dark, one per controller.
 style.colormaps = {'purples','summer','winter','autumn'};
-% PID takes the outermost colour bar and the proposed controller the
+% PID takes the outermost color bar and the proposed controller the
 % innermost one.
 style.colorbar_x = [0.93,0.85,0.77,0.69];
 style.speed_limit = 3.0;
@@ -107,8 +107,8 @@ style.wind_alpha = 0.2;
 style.obstacle_color = '#6a89cc';
 style.cylinder_color = '#4a69bd';
 style.obstacle_alpha = 0.5;
-% The framed wall is rendered with a harder specular material and a nearer
-% light source than the other obstacles.
+% The open-wall obstacle is rendered with a harder specular material and a
+% nearer light source than the other obstacles.
 style.box_specular_strength = 0.8;
 style.box_specular_exponent = 25;
 style.box_light_position = [10 10 10];
@@ -232,7 +232,7 @@ for index = 1:numel(records)
         [record.position(3,:);record.position(3,:)],colors, ...
         'facecol','none','edgecol','interp','linew',2.0, ...
         'HandleVisibility','off');
-    % A legend proxy, because the true-colour surface cannot carry one.
+    % A legend proxy, because the true-color surface cannot carry one.
     plot3(NaN,NaN,NaN,'-','Color',style.colors(index),'LineWidth',2, ...
         'DisplayName',char(style.display_names(index)));
     if record.controller == "DOBNMPC"

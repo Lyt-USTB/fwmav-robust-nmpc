@@ -43,9 +43,7 @@ cfg.predictor.lut = lut;
 cfg.predictor.lut_path = char(lut_path);
 cfg.predictor.model_type = 'Gamma6';
 cfg.predictor.gamma_ref_fit = struct;
-% Calibration coefficients.  The velocity-torque and rate-wrench terms come
-% from the chord-downward remeasurement; the force-side C_v and the
-% quadratic lift keep their earlier calibration.
+% Calibrated motion-induced aerodynamic wrench coefficients.
 cfg.predictor.velocity_torque = struct('enabled',true,'model','linear', ...
     'D_tau',[-5.9771928639243352e-19, -0.013033208746098122, -1.9653919956728747e-7; ...
               0.0037721960944548222, -8.8214080020917604e-20, -1.8470188273427756e-19; ...

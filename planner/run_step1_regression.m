@@ -1,5 +1,5 @@
 function results = run_step1_regression
-%RUN_STEP1_REGRESSION Check both obstacle cases against the stored seeds.
+%RUN_STEP1_REGRESSION Solve and verify path-tangent obstacle reference trajectories.
 
 script_directory = fileparts(mfilename('fullpath'));
 output_directory = fullfile(script_directory,'results','step1_regression');

@@ -1,17 +1,17 @@
 function results = run_all
-%RUN_ALL Reproduce the ordered planner upgrade and all three final cases.
+%RUN_ALL Run planner unit tests and generate all benchmark reference trajectories.
 
-fprintf('Running planner unit tests.\n');
+fprintf('Running planner unit tests...\n');
 run_planner_unit_tests;
 
-fprintf('\nRunning mandatory Step 1 regression gate.\n');
+fprintf('\nStage 1: solving path-tangent obstacle reference trajectories...\n');
 results.step1 = run_step1_regression;
 
-fprintf('\nRunning Step 2 independent-heading obstacle cases.\n');
+fprintf('\nStage 2: solving decoupled-heading obstacle trajectories...\n');
 results.step2 = run_step2_obstacle_cases;
 
-fprintf('\nRunning Step 3 revised 40 s hoop mission.\n');
+fprintf('\nStage 3: solving 40 s ring-gate traversal trajectory...\n');
 results.step3 = run_step3_hoop;
 
-fprintf('\nAll planner steps passed.\n');
+fprintf('\nAll trajectory generation stages completed successfully.\n');
 end

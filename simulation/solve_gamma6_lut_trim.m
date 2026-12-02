@@ -3,7 +3,7 @@ function solution = solve_gamma6_lut_trim( ...
 %SOLVE_GAMMA6_LUT_TRIM Self-consistent bounded six-wrench least squares.
 %
 % Force and moment residuals cannot be combined dimensionally in raw SI
-% units, so both are normalised: mg for forces and 0.01 N*m for moments.
+% units, so both are normalized: mg for forces and 0.01 N*m for moments.
 
 target = [0;0;mass*gravity;0;0;0];
 normalization = [mass*gravity*ones(3,1);0.01*ones(3,1)];

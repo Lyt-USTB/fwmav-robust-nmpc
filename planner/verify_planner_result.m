@@ -1,5 +1,5 @@
 function v = verify_planner_result(result)
-%VERIFY_PLANNER_RESULT Dense acceptance metrics for all planner stages.
+%VERIFY_PLANNER_RESULT Dense kinodynamic and clearance verification metrics.
 
 cfg = result.cfg;
 C = result.coefficients;

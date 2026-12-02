@@ -1,6 +1,6 @@
 function options = make_sqp_options(max_iter,qp_config)
 %MAKE_SQP_OPTIONS Build the SQP and QP configuration.
-%   This helper sets the QP budget, the qpOASES Hessian regularisation, the
+%   This helper sets the QP budget, the qpOASES Hessian regularization, the
 %   optional QP solver choice, and whether a retry builds a fresh solver
 %   object.  Plant, predictor, objective, constraints and the SQP iteration
 %   limit are all outside it.

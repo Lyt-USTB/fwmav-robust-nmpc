@@ -1,17 +1,38 @@
-# MATLAB
+# MATLAB temporary and compiled files
 *.asv
 *.autosave
+*.mex*
+*.mat~
 slprj/
+matlab_crash_dump.*
 
-# generated output
+# CasADi JIT compilation artifacts
+*.c
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.exp
+*.lib
+
+# Generated simulation, planner, and figure outputs
 simulation/results/
 planner/results/stage1/
 planner/results/step1_regression/
-planner/results/step2_obstacle_results.mat
-planner/results/step3_hoop_result.mat
 planner/results/*.mat
 figures/
+*.log
 
-# OS
+# Tracked calibration and seed archives (keep explicit)
+!simulation/aero/Gamma6_LUT_wide45_chordneg.mat
+!planner/seeds/*.mat
+
+# Editor, IDE, and tooling directories
+.vscode/
+.idea/
+.playwright-cli/
+
+# OS files
 .DS_Store
 Thumbs.db

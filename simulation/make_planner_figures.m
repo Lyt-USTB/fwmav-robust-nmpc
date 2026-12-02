@@ -41,9 +41,9 @@ limits = planner_limits(fullfile(root,'..','data','derived_limits.csv'));
 sphere_case = read_case(fullfile(planner_results,'sphere_trajectory_final.csv'));
 wall_case = read_case(fullfile(planner_results,'wall_trajectory_final.csv'));
 
-% The framed-wall trajectory is planned as two segments joined at the
+% The open-wall trajectory is planned as two segments joined at the
 % interface waypoint; split the sampled trajectory there so the two segments
-% keep their own colours.
+% keep their own colors.
 wall_split = nearest_sample_index(wall_case,[5;5;5]);
 
 draw_path_figure(sphere_case,[],style,'sphere',output_directory, ...
@@ -69,7 +69,7 @@ end
 function style = planner_style
 style.segment_colors = {'#16a085','#145b7d'};
 style.path_line_width = 2;
-% Both obstacle scenes use the same body colour and material.
+% Both obstacle scenes use the same body color and material.
 style.obstacle_color = '#6a89cc';
 style.cylinder_color = '#4a69bd';
 style.obstacle_alpha = 0.5;
@@ -82,7 +82,7 @@ style.component_position = [100 100 500 450];
 style.label_font_size = 12;
 style.font_size = 12;
 % Keyframe counts: eleven for the sphere case,
-% seven per segment for the framed-wall case.
+% seven per segment for the open-wall case.
 style.showpoint_single = 11;
 style.showpoint_segment = 7;
 end
@@ -92,9 +92,7 @@ table_data = readtable(derived_limits_path,'TextType','string');
 limits.thrust_upper = pick_limit(table_data,"thrust_upper");
 limits.thrust_lower = pick_limit(table_data,"thrust_lower");
 limits.heading_rate = pick_limit(table_data,"yaw_rate_limit");
-% The reporting bounds drawn on the speed panels.  They are tighter than the
-% generator's own optimisation limits and are not read from derived_limits.csv,
-% which carries no speed entry.
+% Reporting bounds drawn on the speed panels (horizontal and vertical).
 limits.horizontal_speed = 3.0;
 limits.vertical_speed = 2.0;
 end
