@@ -18,7 +18,9 @@ Official MATLAB implementation of **"Robust Trajectory Generation and Control fo
 This repository provides an integrated wingbeat-aware aerodynamic modeling, differential-flatness trajectory generation, and disturbance-observer-based nonlinear model predictive control (**DOB-NMPC**) framework enabling agile, wind-resilient autonomous flight for a dual-motor, four-wing tailless flapping-wing micro aerial vehicle (FWMAV) of the [Flapper Nimble+](https://flapper-drones.com/) class ($m = 102.6\text{ g}$, wingspan $0.490\text{ m}$).
 
 <!-- Flight Demo Video Slot:
-     In the GitHub web editor, drag and drop the lightweight (<10 MB) sped-up 3-way gate-crossing MP4 clip here to embed a native inline video player, and optionally add a YouTube full-video link below it. -->
+     
+
+ -->
 
 <p align="center">
   <img src="docs/experiment_arena.jpg" alt="Real-World Ring-Gate Traversal Arena" width="80%">
