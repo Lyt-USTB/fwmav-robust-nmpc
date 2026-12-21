@@ -3,9 +3,7 @@
 <p>
   <a href="https://doi.org/10.1109/TRO.2026.3766753"><img src="https://img.shields.io/badge/IEEE%20T--RO-2026-00629B.svg" alt="IEEE T-RO 2026" height="20"></a>
   <a href="https://doi.org/10.1109/TRO.2026.3766753"><img src="https://img.shields.io/badge/DOI-10.1109%2FTRO.2026.3766753-007ec6.svg" alt="DOI" height="20"></a>
-  <!-- Uncomment the Video badge below once the YouTube flight video is uploaded:
-  <a href="https://youtu.be/YOUR_VIDEO_ID"><img src="https://img.shields.io/badge/Video-Flight%20Demo-FF0000.svg?logo=youtube&logoColor=white" alt="Flight Demo Video" height="20"></a>
-  -->
+  <a href="https://youtu.be/HAUmOnb74Sc"><img src="https://img.shields.io/badge/Video-Flight%20Demo-FF0000.svg?logo=youtube&logoColor=white" alt="Flight Demo Video" height="20"></a>
   <a href="https://www.mathworks.com/products/matlab.html"><img src="https://img.shields.io/badge/MATLAB-R2021b%2B-orange.svg" alt="MATLAB R2021b+" height="20"></a>
   <a href="https://web.casadi.org/"><img src="https://img.shields.io/badge/CasADi-3.5.5%2B-blue.svg" alt="CasADi 3.5.5+" height="20"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" height="20"></a>
@@ -21,7 +19,7 @@ This repository provides an integrated wingbeat-aware aerodynamic modeling, diff
 
 https://github.com/user-attachments/assets/4436c85a-03e9-464d-9ac4-9dbd081bb6b1
 
-*Real-world ring-gate traversal under continuous wind gusts: synchronized comparison of MPC, NMPC, and DOB-NMPC (Ours).*
+*Real-world ring-gate traversal under continuous wind gusts: synchronized comparison of MPC, NMPC, and DOB-NMPC (Ours). Watch the full 4K flight video (ring-gate traversal & spiral ascent) on [YouTube](https://youtu.be/HAUmOnb74Sc).*
 
 ---
 
