@@ -1,21 +1,32 @@
 # Robust Trajectory Generation and Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints
 
 <p>
-  <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=8860"><img src="https://img.shields.io/badge/IEEE-T--RO%202026-00629B.svg" alt="IEEE T-RO 2026" height="20"></a>
+  <a href="https://doi.org/10.1109/TRO.2026.3766753"><img src="https://img.shields.io/badge/IEEE%20T--RO-2026-00629B.svg" alt="IEEE T-RO 2026" height="20"></a>
+  <a href="https://doi.org/10.1109/TRO.2026.3766753"><img src="https://img.shields.io/badge/DOI-10.1109%2FTRO.2026.3766753-007ec6.svg" alt="DOI" height="20"></a>
+  <!-- Uncomment the Video badge below once the YouTube flight video is uploaded:
+  <a href="https://youtu.be/YOUR_VIDEO_ID"><img src="https://img.shields.io/badge/Video-Flight%20Demo-FF0000.svg?logo=youtube&logoColor=white" alt="Flight Demo Video" height="20"></a>
+  -->
   <a href="https://www.mathworks.com/products/matlab.html"><img src="https://img.shields.io/badge/MATLAB-R2021b%2B-orange.svg" alt="MATLAB R2021b+" height="20"></a>
   <a href="https://web.casadi.org/"><img src="https://img.shields.io/badge/CasADi-3.5.5%2B-blue.svg" alt="CasADi 3.5.5+" height="20"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" height="20"></a>
 </p>
 
-**Authors:** Yuting Liu, Zhijie Liu, Zhongqi Lu, Wei He, and Chenguang Yang
+**Authors:** Yuting Liu, Zhijie Liu\*, Zhongqi Lu, Wei He\*, and Chenguang Yang (*\*Corresponding authors*)
+
+Official MATLAB implementation of **"Robust Trajectory Generation and Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints"** (*IEEE Transactions on Robotics*, 2026; DOI: [`10.1109/TRO.2026.3766753`](https://doi.org/10.1109/TRO.2026.3766753)).
+
+This repository provides an integrated wingbeat-aware aerodynamic modeling, differential-flatness trajectory generation, and disturbance-observer-based nonlinear model predictive control (**DOB-NMPC**) framework enabling agile, wind-resilient autonomous flight for a dual-motor, four-wing tailless flapping-wing micro aerial vehicle (FWMAV) of the [Flapper Nimble+](https://flapper-drones.com/) class ($m = 102.6\text{ g}$, wingspan $0.490\text{ m}$).
+
+<!-- Flight Demo Video Slot:
+     In the GitHub web editor, drag and drop the lightweight (<10 MB) sped-up 3-way gate-crossing MP4 clip here to embed a native inline video player, and optionally add a YouTube full-video link below it. -->
+
+<p align="center">
+  <img src="docs/experiment_arena.jpg" alt="Real-World Ring-Gate Traversal Arena" width="80%">
+</p>
 
 <p align="center">
   <img src="docs/framework.png" alt="Integrated Modeling, Trajectory Generation, and Physical-Input DOB-NMPC Framework" width="100%">
 </p>
-
-Official MATLAB implementation of **"Robust Trajectory Generation and Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints"** (*IEEE Transactions on Robotics*, 2026).
-
-This repository provides a complete dynamics modeling, differential-flatness-based trajectory generation, and disturbance-observer-based nonlinear model predictive control (DOB-NMPC) framework for a dual-motor, four-wing tailless flapping-wing micro aerial vehicle (FWMAV) of the [Flapper Nimble+](https://flapper-drones.com/) class ($m = 102.6\text{ g}$, wingspan $0.490\text{ m}$).
 
 ---
 
@@ -173,11 +184,27 @@ Across all four scenarios, **DOB-NMPC** maintains position RMSE below $0.10\text
 
 ### Real-World Flight Validation (Paper Table IV)
 
-The proposed framework is further validated in real-world indoor flights inside a $120\text{ Hz}$ multicamera motion-capture arena under continuous gust disturbances, achieving $0.4840\text{ m}$ position RMSE ($14.05^\circ$ heading RMSE) in **Ring-Gate Traversal** and $0.4536\text{ m}$ position RMSE ($11.84^\circ$ heading RMSE) in **Spiral Ascent**.
+The proposed framework is validated in real-world indoor flights inside a $120\text{ Hz}$ multicamera motion-capture arena under continuous wind gusts. Whereas standard NMPC drifted laterally and contacted a circular gate edge under gusts, **DOB-NMPC** cleared all three circular gates cleanly and substantially improved tracking precision in both tasks:
 
-<p align="center">
-  <img src="docs/experiment_arena.jpg" alt="Real-World Ring-Gate Traversal Arena" width="75%">
-</p>
+| Task | Metric | PID | MPC | NMPC | **DOB-NMPC (Ours)** |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Ring-Gate Traversal** | Position RMSE (m) | 0.9350 | 0.7294 | 0.5329 | **0.4840** |
+| | Heading RMSE (deg) | 27.59 | 68.47 | 17.85 | **14.05** |
+| **Spiral Ascent** | Position RMSE (m) | 1.1510 | 1.3182 | 0.6276 | **0.4536** |
+| | Heading RMSE (deg) | 10.42 | 28.12 | 22.47 | **11.84** |
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/real_flight_gate_crossing.jpg" alt="Real-World Ring-Gate Traversal under Wind Gusts" width="100%"><br>
+      <sub><b>Ring-Gate Traversal under Wind Gusts (Fig. 14a)</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/real_flight_spiral_ascent.jpg" alt="Real-World Agile Spiral Ascent under Wind Gusts" width="100%"><br>
+      <sub><b>Agile Spiral Ascent under Wind Gusts (Fig. 15a)</b></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -190,7 +217,8 @@ If you find this codebase or the accompanying article useful in your research, p
   author  = {Liu, Yuting and Liu, Zhijie and Lu, Zhongqi and He, Wei and Yang, Chenguang},
   title   = {Robust Trajectory Generation and Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints},
   journal = {IEEE Transactions on Robotics},
-  year    = {2026}
+  year    = {2026},
+  doi     = {10.1109/TRO.2026.3766753}
 }
 ```
 
