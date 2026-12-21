@@ -21,13 +21,7 @@ This repository provides an integrated wingbeat-aware aerodynamic modeling, diff
 
 https://github.com/user-attachments/assets/4436c85a-03e9-464d-9ac4-9dbd081bb6b1
 
-<p align="center">
-  <img src="docs/experiment_arena.jpg" alt="Real-World Ring-Gate Traversal Arena" width="80%">
-</p>
-
-<p align="center">
-  <img src="docs/framework.png" alt="Integrated Modeling, Trajectory Generation, and Physical-Input DOB-NMPC Framework" width="100%">
-</p>
+*Real-world ring-gate traversal under continuous wind gusts: synchronized comparison of MPC, NMPC, and DOB-NMPC (Ours).*
 
 ---
 
@@ -141,6 +135,10 @@ make_tracking_figures('simulation/results/summary_tracking.csv');
 ---
 
 ## Modeling & Control Overview
+
+<p align="center">
+  <img src="docs/framework.png" alt="Integrated Modeling, Trajectory Generation, and Physical-Input DOB-NMPC Framework" width="100%">
+</p>
 
 - **Wingbeat-Resolved Plant**: Integrates the 6-DoF rigid-body dynamics coupled with the quasi-steady blade-element model (`simulation/aero/+fwmav/`) via fourth-order Runge–Kutta at $h = 0.5\text{ ms}$ with independent left and right wingbeat phases $(\chi_L, \chi_R)$. The body frame $S_B$ uses $x_B$ right, $y_B$ forward, and $z_B$ up.
 - **Physical Actuator Command**:
