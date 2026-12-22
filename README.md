@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" height="20"></a>
 </p>
 
-**Authors:** Yuting Liu, Zhijie Liu\*, Zhongqi Lu, Wei He\*, and Chenguang Yang
+**Authors:** Yuting Liu, Zhijie Liu\*, Zhongqi Lu, Wei He\*, and Chenguang Yang (*\*Corresponding authors*)
 
 Official MATLAB implementation of **"Robust Trajectory Generation and Control for Flapping-Wing Micro Aerial Vehicles With Dynamic Constraints"** (*IEEE Transactions on Robotics*, 2026; DOI: [`10.1109/TRO.2026.3766753`](https://doi.org/10.1109/TRO.2026.3766753)).
 
